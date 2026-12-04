@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block title %}{{ 'Edit' if row else 'Add' }} {{ cfg.title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">{{ cfg.title|upper }}</p><h1>{{ 'Edit record' if row else 'Add new record' }}</h1><p class="muted">Fields marked * are required.</p></div><a class="btn btn-outline-secondary" href="{{ url_for('module_list',module=module) }}">← Back</a></div>
+<div class="content-card form-card">
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row g-3">
+{% for col in cfg.columns %}
+{% if col != 'created_by' %}
+<div class="col-md-6">
+<label class="form-label">{{ cfg.labels.get(col,col.replace('_',' ')|title) }}{% if col in cfg.required %} *{% endif %}</label>
+{% set val = row[col] if row and row[col] is not none else cfg.defaults.get(col,'') %}
+{% if col in ['profile_status','placement_status','status','employment_type','eligibility_status','application_status','mode','offer_status','joining_status'] %}
+<select class="form-select" name="{{ col }}">
+{% set options = {
+'profile_status':['ACTIVE','INACTIVE','ON_HOLD','BLACKLISTED'],
+'placement_status':['NOT_PLACED','PLACED','ACTIVE','CANCELLED'],
+'status':['ACTIVE','INACTIVE','OPEN','CLOSED','DRAFT','CANCELLED','LOCKED'],
+'employment_type':['FULL_TIME','PART_TIME','INTERNSHIP','CONTRACT'],
+'eligibility_status':['PENDING','ELIGIBLE','NOT_ELIGIBLE'],
+'application_status':['APPLIED','ELIGIBILITY_VERIFIED','SHORTLISTED','INTERVIEW_SCHEDULED','INTERVIEWED','SELECTED','REJECTED','OFFERED','JOINED','WITHDRAWN'],
+'mode':['ONLINE','OFFLINE','TELEPHONIC'],
+'offer_status':['OFFERED','ACCEPTED','REJECTED','EXPIRED','WITHDRAWN'],
+'joining_status':['PENDING','JOINED','NOT_JOINED','DEFERRED','NO_SHOW']
+} %}
+{% for opt in options[col] %}<option value="{{ opt }}" {% if val|string == opt %}selected{% endif %}>{{ opt|replace('_',' ')|title }}</option>{% endfor %}
+</select>
+{% else %}
+<input class="form-control" name="{{ col }}" type="{{ cfg.types.get(col,'text') }}" value="{{ val }}" {% if col in cfg.required %}required{% endif %}>
+{% endif %}
+</div>
+{% endif %}
+{% endfor %}
+</div>
+<div class="form-actions"><button class="btn btn-primary">Save record</button><a class="btn btn-light" href="{{ url_for('module_list',module=module) }}">Cancel</a></div>
+</form></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ANALYTICS</p><h1>Placement reports</h1><p class="muted">Company-wise joined placements and application status summary.</p></div></div>
+<div class="row g-4">
+<div class="col-lg-7"><div class="content-card"><h5 class="mb-3">Company-wise placements</h5><div class="table-responsive"><table class="table"><thead><tr><th>Company</th><th>Joined</th><th>Average package (LPA)</th></tr></thead><tbody>
+{% for row in company %}<tr><td>{{ row.company_name }}</td><td>{{ row.placed_count }}</td><td>{{ row.avg_package or '—' }}</td></tr>{% else %}<tr><td colspan="3" class="empty-state">No joined placements yet.</td></tr>{% endfor %}
+</tbody></table></div></div></div>
+<div class="col-lg-5"><div class="content-card"><h5 class="mb-3">Applications by status</h5>
+{% for row in apps %}<div class="pipeline-row"><span>{{ row.application_status|replace('_',' ')|title }}</span><strong>{{ row.total }}</strong></div>{% else %}<p class="muted">No application data.</p>{% endfor %}
+</div></div></div>
+{% endblock %}

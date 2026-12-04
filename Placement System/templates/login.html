@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Login{% endblock %}
+{% block content %}
+<div class="login-shell">
+  <section class="login-panel">
+    <div class="login-mark">RPMS</div><p class="eyebrow">CAMPUS PLACEMENT OPERATIONS</p>
+    <h1>Welcome back</h1><p class="muted">Sign in to manage recruitment and placement activities.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label">Username</label><input class="form-control mb-3" name="username" required autofocus>
+      <label class="form-label">Password</label><input class="form-control mb-4" type="password" name="password" required>
+      <button class="btn btn-primary w-100 py-2">Sign in</button>
+    </form>
+    <div class="demo-hint"><strong>Demo accounts</strong><br>admin / Admin@123<br>amit.recruiter / Recruiter@123<br>neha.placement / Placement@123</div>
+  </section>
+  <aside class="login-aside"><span class="eyebrow">ONE WORKSPACE</span><h2>From first application to final placement.</h2><p>Track candidates, job openings, interviews, offers and placement outcomes with one connected system.</p></aside>
+</div>
+{% endblock %}

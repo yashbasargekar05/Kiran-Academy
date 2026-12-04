@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">OVERVIEW</p><h1>Dashboard</h1><p class="muted">A snapshot of your recruitment and placement activity.</p></div></div>
+<div class="row g-3 mb-4">
+{% for label,value in counts.items() %}
+<div class="col-6 col-md-4 col-xl"><div class="stat-card"><div class="stat-label">{{ label }}</div><div class="stat-value">{{ value }}</div></div></div>
+{% endfor %}
+</div>
+<div class="row g-4">
+ <div class="col-lg-7"><div class="content-card h-100"><div class="card-heading"><h5>Application pipeline</h5><a href="{{ url_for('module_list',module='applications') }}">View applications →</a></div>
+ {% if status_rows %}{% for item in status_rows %}<div class="pipeline-row"><span>{{ item.application_status|replace('_',' ')|title }}</span><strong>{{ item.total }}</strong></div>{% endfor %}{% else %}<p class="muted">No applications recorded yet.</p>{% endif %}
+ </div></div>
+ <div class="col-lg-5"><div class="content-card h-100"><div class="card-heading"><h5>Recent activity</h5></div>
+ {% for item in recent %}<div class="activity-row"><div class="activity-dot"></div><div><strong>{{ item.module_name }} · {{ item.action_name }}</strong><div class="muted small">{{ item.description or 'Record updated' }}</div><div class="muted tiny">{{ item.logged_at }}</div></div></div>{% else %}<p class="muted">No activity yet.</p>{% endfor %}
+ </div></div>
+</div>
+{% endblock %}
