@@ -1,4 +1,5 @@
 from datetime import date
+import math
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, session, flash, abort
 from flask_wtf.csrf import CSRFProtect
@@ -238,6 +239,11 @@ def module_new(module):
         if missing:
             flash("Please complete required fields: " + ", ".join(missing), "warning")
         else:
+            if module == "candidates":
+                percentage_error = validate_candidate_percentage(data)
+                if percentage_error:
+                    flash(percentage_error, "danger")
+                    return render_template("module_form.html", module=module, cfg=cfg, row=None)
             if module == "jobs":
                 data["created_by"] = session["user_id"]
             try:
@@ -301,6 +307,19 @@ def collect_form_data(cfg, editing=False):
         else:
             data[col] = value
     return data
+
+def validate_candidate_percentage(data):
+    """Return a clear validation message when a candidate percentage is invalid."""
+    value = data.get("percentage")
+    if value in (None, ""):
+        return None
+    try:
+        percentage = float(value)
+    except (TypeError, ValueError):
+        return "Percentage must be a number between 0 and 100."
+    if not math.isfinite(percentage) or not 0 <= percentage <= 100:
+        return "Percentage must be between 0 and 100."
+    return None
 
 @app.route("/applications/<int:application_id>/check-eligibility", methods=["POST"])
 @login_required
