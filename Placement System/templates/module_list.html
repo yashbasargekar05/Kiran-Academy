@@ -1,20 +1,20 @@
 {% extends "base.html" %}{% block title %}{{ cfg.title }}{% endblock %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">MANAGEMENT</p><h1>{{ cfg.title }}</h1><p class="muted">Create, review and maintain {{ cfg.title|lower }} records.</p></div>
+<div class="page-heading"><div><p class="eyebrow">RECORD MANAGEMENT</p><h1>{{ cfg.title }}</h1><p class="muted">Add new entries, review saved details and maintain {{ cfg.title|lower }} records.</p></div>
 <a class="btn btn-primary" href="{{ url_for('module_new',module=module) }}">＋ Add {{ cfg.title[:-1] if cfg.title.endswith('s') else cfg.title }}</a></div>
 <div class="content-card">
  <div class="table-responsive"><table class="table align-middle">
- <thead><tr><th>ID</th>{% for col in cfg.columns %}<th>{{ cfg.labels.get(col,col.replace('_',' ')|title) }}</th>{% endfor %}<th class="text-end">Actions</th></tr></thead>
+ <thead><tr><th>ID</th>{% for col in cfg.columns %}<th>{{ cfg.labels.get(col,col.replace('_',' ')|title) }}</th>{% endfor %}<th class="text-end">Record actions</th></tr></thead>
  <tbody>
  {% for row in rows %}<tr><td class="text-muted">{{ row[cfg.pk] }}</td>
  {% for col in cfg.columns %}<td>{{ row[col] if row[col] is not none else '—' }}</td>{% endfor %}
  <td class="text-end text-nowrap">
- {% if module == 'applications' %}<form class="d-inline" method="post" action="{{ url_for('check_eligibility',application_id=row[cfg.pk]) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-success">Check eligibility</button></form>{% endif %}
- <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('module_edit',module=module,record_id=row[cfg.pk]) }}">Edit</a>
- <form class="d-inline" method="post" action="{{ url_for('module_delete',module=module,record_id=row[cfg.pk]) }}" onsubmit="return confirmDelete()"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+ {% if module == 'applications' %}<form class="d-inline" method="post" action="{{ url_for('check_eligibility',application_id=row[cfg.pk]) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-success">Run eligibility check</button></form>{% endif %}
+ <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('module_edit',module=module,record_id=row[cfg.pk]) }}">Update</a>
+ <form class="d-inline" method="post" action="{{ url_for('module_delete',module=module,record_id=row[cfg.pk]) }}" onsubmit="return confirmDelete()"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Remove</button></form>
  </td></tr>
- {% else %}<tr><td colspan="{{ cfg.columns|length + 2 }}" class="empty-state">No records found. Add your first record to get started.</td></tr>{% endfor %}
+ {% else %}<tr><td colspan="{{ cfg.columns|length + 2 }}" class="empty-state">No records are available. Use the add button to create the first entry.</td></tr>{% endfor %}
  </tbody></table></div>
- <div class="muted small">Showing up to 300 most recent records.</div>
+ <div class="muted small">Displaying up to 300 latest records.</div>
 </div>
 {% endblock %}
