@@ -266,10 +266,12 @@ def module_edit(module, record_id):
     row = query(f"SELECT * FROM {cfg['table']} WHERE {cfg['pk']}=%s", (record_id,), one=True)
     if not row: abort(404)
     if request.method == "POST":
-        data = collect_form_data(cfg, editing=True)
+        data = collect_form_data(cfg)
         missing = [x for x in cfg["required"] if not data.get(x)]
         if missing:
             flash("Please complete required fields: " + ", ".join(missing), "warning")
+        elif module == "candidates" and validate_candidate_percentage(data):
+            flash(validate_candidate_percentage(data), "danger")
         else:
             try:
                 assignments = ",".join(f"{col}=%s" for col in data)
@@ -296,7 +298,7 @@ def module_delete(module, record_id):
         flash(f"Cannot delete this record because it may be linked to other records: {exc}", "danger")
     return redirect(url_for("module_list", module=module))
 
-def collect_form_data(cfg, editing=False):
+def collect_form_data(cfg):
     data = {}
     for col in cfg["columns"]:
         if col == "created_by":
