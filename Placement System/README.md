@@ -83,7 +83,7 @@ The project includes unit tests for the percentage validation helper. From the P
 python -m unittest discover -s tests -v
 ```
 
-The test suite covers 120 (rejected), 75 (accepted), the 0 and 100 boundaries, non-numeric input, non-finite values and blank optional values. Record the actual command output in your project report after running it locally.
+The test suite covers 120 (rejected before the candidate INSERT is called), 75 (accepted and passed to the INSERT), the 0 and 100 boundaries, non-numeric input, non-finite values and blank optional values. Route tests use mocked database writes, so they verify the Flask request path without requiring a running MySQL server. GitHub Actions also runs this suite on pushes and pull requests that change the RPMS project. Record the actual test output and the GitHub Actions run result in your project report after the workflow completes.
 
 ## Demo login accounts
 
