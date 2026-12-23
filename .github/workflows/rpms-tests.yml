@@ -1,0 +1,35 @@
+name: RPMS Python tests
+
+on:
+  push:
+    paths:
+      - "Placement System/**"
+      - ".github/workflows/rpms-tests.yml"
+  pull_request:
+    paths:
+      - "Placement System/**"
+      - ".github/workflows/rpms-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  candidate-validation:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Placement System
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: "Placement System/requirements.txt"
+
+      - name: Install project dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run candidate validation tests
+        run: python -m unittest discover -s tests -v
