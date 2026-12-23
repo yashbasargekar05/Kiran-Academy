@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contact Form</title>
+</head>
+<body>
+    <h1>Contact Me</h1>
+
+    <form>
+        <label for="name">Full Name:</label>
+        <input type="text" id="name" name="name"
+               placeholder="Enter your name" required>
+        <br><br>
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email"
+               placeholder="Enter your email" required>
+        <br><br>
+
+        <label for="age">Age:</label>
+        <input type="number" id="age" name="age" min="1" max="100">
+        <br><br>
+
+        <span>Gender:</span>
+        <input type="radio" id="male" name="gender" value="Male">
+        <label for="male">Male</label>
+        <input type="radio" id="female" name="gender" value="Female">
+        <label for="female">Female</label>
+        <input type="radio" id="other" name="gender" value="Other">
+        <label for="other">Other</label>
+        <br><br>
+
+        <span>Skills:</span>
+        <input type="checkbox" id="python" name="skill" value="Python">
+        <label for="python">Python</label>
+        <input type="checkbox" id="java" name="skill" value="Java">
+        <label for="java">Java</label>
+        <input type="checkbox" id="html" name="skill" value="HTML">
+        <label for="html">HTML</label>
+        <br><br>
+
+        <label for="course">Choose Your Course:</label>
+        <select id="course" name="course">
+            <option value="">Select Course</option>
+            <option value="CSE">Computer Science</option>
+            <option value="DS">Data Science</option>
+            <option value="AI">Artificial Intelligence</option>
+            <option value="IT">Information Technology</option>
+        </select>
+        <br><br>
+
+        <label for="message">Message:</label><br>
+        <textarea id="message" name="message" rows="5" cols="35"
+                  placeholder="Enter your message"></textarea>
+        <br><br>
+
+        <input type="submit" value="Submit">
+        <input type="reset" value="Reset">
+    </form>
+</body>
+</html>
