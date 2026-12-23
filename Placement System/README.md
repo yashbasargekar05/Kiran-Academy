@@ -13,6 +13,7 @@ A Python Flask + MySQL web application for managing campus recruitment and place
 - Company-wise placement and application-status reports
 - Activity logging
 - Password hashing and CSRF protection
+- Server-side candidate percentage validation (0–100)
 
 ## Technology
 
@@ -70,6 +71,20 @@ python app.py
 
 Open `http://127.0.0.1:5000` in your browser.
 
+## 6. Candidate percentage validation
+
+Candidate percentage is checked on the server before the candidate `INSERT` is executed. Values must be numeric and between 0 and 100, inclusive. Invalid values display a validation message and are not saved. Candidate edits use the same validation rule before the database `UPDATE`.
+
+## 7. Run automated validation tests
+
+The project includes unit tests for the percentage validation helper. From the Placement System project directory, activate the virtual environment and run:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+The test suite covers 120 (rejected), 75 (accepted), the 0 and 100 boundaries, non-numeric input, non-finite values and blank optional values. Record the actual command output in your project report after running it locally.
+
 ## Demo login accounts
 
 | Role | Username | Password |
@@ -108,4 +123,4 @@ Replace the remote URL with your own GitHub repository URL.
 
 - This is a Python/Flask implementation of the functionality represented by the supplied database schema. It is not a verified line-by-line conversion of the original Java application because Java source code was not provided.
 - The UI exposes the core workflow tables. Supporting tables such as `skills`, `candidate_skills`, `job_skills`, `application_history` and `interview_feedback` remain present in the database for future screens and extensions.
-- For production deployment, add stronger operational controls, secure secret management, HTTPS, backups, audit review and automated tests.
+- For production deployment, add stronger operational controls, secure secret management, HTTPS, backups and audit review.
