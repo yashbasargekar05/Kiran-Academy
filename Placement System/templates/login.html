@@ -2,15 +2,15 @@
 {% block content %}
 <div class="login-shell">
   <section class="login-panel">
-    <div class="login-mark">RPMS</div><p class="eyebrow">RECRUITMENT & PLACEMENT WORKSPACE</p>
-    <h1>Sign in to your placement workspace</h1><p class="muted">Access candidate, recruiter and placement operations from one portal.</p>
+    <div class="login-mark">RPMS</div><p class="eyebrow">CAMPUS RECRUITMENT MANAGEMENT PORTAL</p>
+    <h1>Welcome back to your placement portal</h1><p class="muted">Sign in to manage candidate profiles, hiring activity and placement outcomes.</p>
     <form method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <label class="form-label">Account username</label><input class="form-control mb-3" name="username" required autofocus>
-      <label class="form-label">Account password</label><input class="form-control mb-4" type="password" name="password" required>
-      <button class="btn btn-primary w-100 py-2">Access RPMS</button>
+      <label class="form-label">Username</label><input class="form-control mb-3" name="username" required autofocus>
+      <label class="form-label">Password</label><input class="form-control mb-4" type="password" name="password" required>
+      <button class="btn btn-primary w-100 py-2">Sign in to RPMS</button>
     </form>
   </section>
-  <aside class="login-aside"><span class="eyebrow">CONNECTED PLACEMENT WORKSPACE</span><h2>Manage every stage of campus recruitment.</h2><p>Maintain candidate profiles, job openings, interview rounds, offers and final placement outcomes in one system.</p></aside>
+  <aside class="login-aside"><span class="eyebrow">YOUR PLACEMENT CONTROL ROOM</span><h2>Coordinate every stage of campus hiring.</h2><p>Organise candidate records, job openings, interview rounds, offers and final placement outcomes in one place.</p></aside>
 </div>
 {% endblock %}
