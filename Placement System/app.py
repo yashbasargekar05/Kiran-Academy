@@ -268,10 +268,11 @@ def module_edit(module, record_id):
     if request.method == "POST":
         data = collect_form_data(cfg)
         missing = [x for x in cfg["required"] if not data.get(x)]
+        percentage_error = validate_candidate_percentage(data) if module == "candidates" else None
         if missing:
             flash("Please complete required fields: " + ", ".join(missing), "warning")
-        elif module == "candidates" and validate_candidate_percentage(data):
-            flash(validate_candidate_percentage(data), "danger")
+        elif percentage_error:
+            flash(percentage_error, "danger")
         else:
             try:
                 assignments = ",".join(f"{col}=%s" for col in data)
