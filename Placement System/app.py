@@ -21,7 +21,7 @@ MODULES = {
                     "college", "university", "passing_year", "percentage", "cgpa",
                     "backlog_count", "primary_technology", "current_location",
                     "preferred_location", "profile_status", "placement_status"],
-        "labels": {"candidate_code":"Candidate Code","full_name":"Full Name","passing_year":"Passing Year",
+        "labels": {"candidate_code":"Candidate Code","full_name":"Student Name","passing_year":"Passing Year",
                    "backlog_count":"Backlogs","primary_technology":"Primary Technology",
                    "current_location":"Current Location","preferred_location":"Preferred Location",
                    "profile_status":"Profile Status","placement_status":"Placement Status"},
@@ -33,7 +33,7 @@ MODULES = {
         "title": "Companies", "table": "companies", "pk": "company_id",
         "roles": ["ADMIN", "RECRUITER", "PLACEMENT_OFFICER"],
         "columns": ["company_code","company_name","industry","website","location","company_type","hr_name","hr_email","hr_mobile","status"],
-        "labels": {"company_code":"Company Code","company_name":"Company Name","hr_name":"HR Name","hr_email":"HR Email","hr_mobile":"HR Mobile"},
+        "labels": {"company_code":"Company Code","company_name":"Employer Name","hr_name":"HR Name","hr_email":"HR Email","hr_mobile":"HR Mobile"},
         "required": ["company_code","company_name"], "types": {},
         "defaults": {"status":"ACTIVE"},
     },
@@ -44,7 +44,7 @@ MODULES = {
                     "min_package_lpa","max_package_lpa","min_percentage","min_passing_year",
                     "max_passing_year","max_backlogs","experience_min_years","qualification_rule",
                     "posted_date","application_deadline","status","created_by"],
-        "labels": {"job_code":"Job Code","company_id":"Company ID","job_title":"Job Title",
+        "labels": {"job_code":"Job Code","company_id":"Company ID","job_title":"Position Title",
                    "min_package_lpa":"Min Package (LPA)","max_package_lpa":"Max Package (LPA)",
                    "min_percentage":"Minimum Percentage","min_passing_year":"Min Passing Year",
                    "max_passing_year":"Max Passing Year","max_backlogs":"Maximum Backlogs",
@@ -61,7 +61,7 @@ MODULES = {
         "roles": ["ADMIN", "RECRUITER", "PLACEMENT_OFFICER"],
         "columns": ["application_code","candidate_id","job_id","eligibility_status","eligibility_reason",
                     "application_status","source","assigned_recruiter_id"],
-        "labels": {"application_code":"Application Code","candidate_id":"Candidate ID","job_id":"Job ID",
+        "labels": {"application_code":"Application Code","candidate_id":"Student ID","job_id":"Job Opening ID",
                    "eligibility_status":"Eligibility","eligibility_reason":"Eligibility Reason",
                    "application_status":"Application Status","assigned_recruiter_id":"Assigned Recruiter ID"},
         "required": ["application_code","candidate_id","job_id"],
@@ -73,7 +73,7 @@ MODULES = {
         "roles": ["ADMIN", "RECRUITER", "PLACEMENT_OFFICER"],
         "columns": ["application_id","round_number","round_type","scheduled_date","scheduled_time",
                     "mode","interviewer_name","meeting_or_location","status"],
-        "labels": {"application_id":"Application ID","round_number":"Round Number","round_type":"Round Type",
+        "labels": {"application_id":"Application ID","round_number":"Round Number","round_type":"Interview Stage",
                    "scheduled_date":"Scheduled Date","scheduled_time":"Scheduled Time",
                    "meeting_or_location":"Meeting Link / Location"},
         "required": ["application_id","round_number","round_type","scheduled_date","mode"],
@@ -247,6 +247,14 @@ def module_new(module):
             if module == "jobs":
                 data["created_by"] = session["user_id"]
             try:
+                if module == "applications":
+                    existing = query(
+                        "SELECT application_id FROM applications WHERE candidate_id=%s AND job_id=%s LIMIT 1",
+                        (data["candidate_id"], data["job_id"]), one=True
+                    )
+                    if existing:
+                        flash("This candidate has already applied for this job.", "warning")
+                        return render_template("module_form.html", module=module, cfg=cfg, row=None)
                 cols = list(data.keys())
                 sql = f"INSERT INTO {cfg['table']} ({','.join(cols)}) VALUES ({','.join(['%s']*len(cols))})"
                 new_id = execute(sql, tuple(data[c] for c in cols))
@@ -328,14 +336,30 @@ def validate_candidate_percentage(data):
 @login_required
 @roles_required("ADMIN", "RECRUITER", "PLACEMENT_OFFICER")
 def check_eligibility(application_id):
-    row = query("""SELECT a.application_id,c.percentage,c.passing_year,c.backlog_count,
-                          j.min_percentage,j.min_passing_year,j.max_passing_year,j.max_backlogs
+    row = query("""SELECT a.application_id,c.profile_status,c.percentage,c.passing_year,c.backlog_count,
+                          j.status AS job_status,j.application_deadline,j.min_percentage,
+                          j.min_passing_year,j.max_passing_year,j.max_backlogs
                    FROM applications a JOIN candidates c ON c.candidate_id=a.candidate_id
                    JOIN jobs j ON j.job_id=a.job_id WHERE a.application_id=%s""",
                 (application_id,), one=True)
     if not row: abort(404)
     reasons = []
-    if row["min_percentage"] is not None and (row["percentage"] is None or float(row["percentage"]) < float(row["min_percentage"])):
+
+    # Follow the original Java EligibilityService rules and apply them server-side.
+    if (row.get("profile_status") or "").upper() != "ACTIVE":
+        reasons.append("Candidate profile is not ACTIVE")
+    if (row.get("job_status") or "").upper() != "OPEN":
+        reasons.append("Job is not OPEN")
+
+    deadline = row.get("application_deadline")
+    if isinstance(deadline, str):
+        deadline = date.fromisoformat(deadline)
+    if deadline and date.today() > deadline:
+        reasons.append("Application deadline has passed")
+
+    if row["min_percentage"] is not None and (
+        row["percentage"] is None or float(row["percentage"]) < float(row["min_percentage"])
+    ):
         reasons.append(f"Percentage below minimum ({row['min_percentage']}%)")
     if row["min_passing_year"] is not None and row["passing_year"] < row["min_passing_year"]:
         reasons.append("Passing year is earlier than allowed")
@@ -343,8 +367,9 @@ def check_eligibility(application_id):
         reasons.append("Passing year is later than allowed")
     if row["max_backlogs"] is not None and row["backlog_count"] > row["max_backlogs"]:
         reasons.append("Backlog count exceeds allowed limit")
+
     status = "NOT_ELIGIBLE" if reasons else "ELIGIBLE"
-    reason = "; ".join(reasons) if reasons else "Candidate meets the configured academic eligibility criteria."
+    reason = "; ".join(reasons) if reasons else "Candidate meets all configured eligibility criteria."
     execute("UPDATE applications SET eligibility_status=%s,eligibility_reason=%s WHERE application_id=%s",
             (status, reason, application_id))
     log_activity("APPLICATION", "ELIGIBILITY_CHECK", application_id, reason)

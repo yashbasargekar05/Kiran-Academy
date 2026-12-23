@@ -31,5 +31,5 @@ jobs:
       - name: Install project dependencies
         run: python -m pip install -r requirements.txt
 
-      - name: Run candidate validation tests
+      - name: Run RPMS automated tests
         run: python -m unittest discover -s tests -v

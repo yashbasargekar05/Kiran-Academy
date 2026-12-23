@@ -13,7 +13,7 @@ A Python Flask + MySQL web application for managing campus recruitment and place
 - Company-wise placement and application-status reports
 - Activity logging
 - Password hashing and CSRF protection
-- Server-side candidate percentage validation (0–100)
+- Server-side candidate percentage validation (0–100)\n- Duplicate application prevention for the same candidate and job\n- Eligibility checks for active candidate profiles, open jobs, application deadlines and academic criteria
 
 ## Technology
 
@@ -83,7 +83,7 @@ The project includes unit tests for the percentage validation helper. From the P
 python -m unittest discover -s tests -v
 ```
 
-The test suite covers 120 (rejected before the candidate INSERT is called), 75 (accepted and passed to the INSERT), the 0 and 100 boundaries, non-numeric input, non-finite values and blank optional values. Route tests use mocked database writes, so they verify the Flask request path without requiring a running MySQL server. GitHub Actions also runs this suite on pushes and pull requests that change the RPMS project. Record the actual test output and the GitHub Actions run result in your project report after the workflow completes.
+The test suite covers 120 (rejected before the candidate INSERT is called), 75 (accepted and passed to the INSERT), the 0 and 100 boundaries, non-numeric input, non-finite values and blank optional values. It also checks duplicate candidate/job application submissions and the eligibility decision for inactive candidates, closed jobs, expired deadlines and valid candidates. Route tests use mocked database reads/writes, so they verify the Flask request path without requiring a running MySQL server. GitHub Actions also runs this suite on pushes and pull requests that change the RPMS project. Record the actual test output and the GitHub Actions run result in your project report after the workflow completes.
 
 ## Demo login accounts
 
