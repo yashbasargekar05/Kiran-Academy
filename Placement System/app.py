@@ -244,17 +244,17 @@ def module_new(module):
                 if percentage_error:
                     flash(percentage_error, "danger")
                     return render_template("module_form.html", module=module, cfg=cfg, row=None)
-            if module == "applications":
-                existing = query(
-                    "SELECT application_id FROM applications WHERE candidate_id=%s AND job_id=%s LIMIT 1",
-                    (data["candidate_id"], data["job_id"]), one=True
-                )
-                if existing:
-                    flash("This candidate has already applied for this job.", "warning")
-                    return render_template("module_form.html", module=module, cfg=cfg, row=None)
             if module == "jobs":
                 data["created_by"] = session["user_id"]
             try:
+                if module == "applications":
+                    existing = query(
+                        "SELECT application_id FROM applications WHERE candidate_id=%s AND job_id=%s LIMIT 1",
+                        (data["candidate_id"], data["job_id"]), one=True
+                    )
+                    if existing:
+                        flash("This candidate has already applied for this job.", "warning")
+                        return render_template("module_form.html", module=module, cfg=cfg, row=None)
                 cols = list(data.keys())
                 sql = f"INSERT INTO {cfg['table']} ({','.join(cols)}) VALUES ({','.join(['%s']*len(cols))})"
                 new_id = execute(sql, tuple(data[c] for c in cols))
